@@ -24,6 +24,8 @@ def acquire(item):
     target = root.joinpath(*relative.parts)
     if item['path'] in bundled:
         data = base64.b64decode(bundled[item['path']])
+    elif (workspace / '.migration/files' / relative).is_file():
+        data = (workspace / '.migration/files' / relative).read_bytes()
     else:
         request = urllib.request.Request(origin + '/' + urllib.parse.quote(item['path']), headers={'User-Agent': 'PortfolioSnapshotImport/1.0'})
         with urllib.request.urlopen(request, timeout=90) as response:
@@ -47,3 +49,4 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
             print('Imported', count + 1, '/', len(manifest['files']), 'files', flush=True)
 (root / '.nojekyll').touch()
 print('Import complete. Website origin:', destination, flush=True)
+
